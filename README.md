@@ -30,7 +30,7 @@ Proyek ini dikembangkan sebagai bagian dari **Tugas Akhir (TA)** mata pelajaran 
 
 ---
 
-## ✨ Fitur Utama
+## ✨ Fitur Utamaa
 
 | Fitur                   | Deskripsi                                                              |
 | ----------------------- | ---------------------------------------------------------------------- |
