@@ -1,112 +1,85 @@
 @extends('layouts.app')
 
 @section('title', 'Transaksi - DompetKu')
-@section('body-class', 'd-flex flex-column min-vh-100 bg-light')
+@section('body-class', 'min-vh-100')
+
+@section('sidebar')
+    @include('includes.navbar')
+@endsection
 
 @section('content')
-    @include('includes.navbar')
+    <div class="container-fluid py-4 px-3 px-lg-5" style="max-width: 1100px;">
+        <x-page-header
+            eyebrow="Arus Kas"
+            title="Daftar Transaksi"
+            subtitle="Catatan pemasukan dan pengeluaran terbaru Anda.">
+            <x-slot:actions>
+                <a href="{{ route('transaksi.create') }}" class="btn btn-success">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Tambah Transaksi</span>
+                </a>
+            </x-slot:actions>
+        </x-page-header>
 
-    <div class="container py-4" style="max-width: 900px;">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-            <h4 class="fw-bold mb-0">Transaksi</h4>
-            <a href="{{ route('transaksi.create') }}" class="btn btn-success btn-sm">
-                <i class="bi bi-plus-lg me-1"></i> Tambah Transaksi
-            </a>
-        </div>
-        <hr class="text-success mb-4" style="border-width: 3px; width: 60px;">
-
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show py-2" role="alert">
-                <small><i class="bi bi-check-circle me-1"></i> {{ session('success') }}</small>
-                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="alert alert-danger alert-dismissible fade show py-2" role="alert">
-                <small><i class="bi bi-exclamation-circle me-1"></i> {{ session('error') }}</small>
-                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="alert alert-danger alert-dismissible fade show py-2" role="alert">
-                <ul class="mb-0 ps-3 small">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if (session('warning'))
-            <div class="alert alert-warning alert-dismissible fade show py-2" role="alert">
-                <small><i class="bi bi-exclamation-triangle me-1"></i> {{ session('warning') }}</small>
-                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
+        <x-flash-alerts />
 
         @if ($transactions->isEmpty())
-            <div class="card border-0 shadow-sm">
-                <div class="card-body text-center py-5 text-muted">
-                    <i class="bi bi-cash-coin fs-1 d-block mb-2"></i>
-                    <p class="mb-0">Belum ada transaksi. Silakan tambah transaksi baru.</p>
-                </div>
+            <div class="dk-card p-5 text-center text-muted">
+                <i class="bi bi-cash-coin fs-1 d-block mb-2" aria-hidden="true"></i>
+                <p class="mb-3">Belum ada transaksi yang tercatat.</p>
+                <a href="{{ route('transaksi.create') }}" class="btn btn-success">Catat Transaksi Pertama</a>
             </div>
         @else
-            <div class="d-flex flex-column gap-3">
+            <div class="dk-sheet">
                 @foreach ($transactions as $trx)
                     @php $isPemasukan = $trx->tipe === 'pemasukan'; @endphp
-                    <div class="card border shadow-sm rounded-3" style="border-color: #e9ecef !important;">
-                        <div class="card-body px-3 px-md-4 py-3">
-                            <div class="d-flex align-items-start gap-3">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 {{ $isPemasukan ? 'bg-success' : 'bg-danger' }} bg-opacity-10"
-                                    style="width: 42px; height: 42px;">
-                                    <i
-                                        class="bi {{ $isPemasukan ? 'bi-arrow-down-circle text-success' : 'bi-arrow-up-circle text-danger' }} fs-5"></i>
-                                </div>
-
-                                <div class="flex-grow-1 min-w-0">
-                                    <div class="d-flex justify-content-between align-items-start mb-1">
-                                        <p class="fw-semibold mb-0 text-truncate me-2">{{ $trx->judul }}</p>
-                                        <span
-                                            class="badge {{ $isPemasukan ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger' }} flex-shrink-0">
+                    <article class="dk-sheet-row">
+                        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-3 min-w-0">
+                                <span class="dk-icon-tile {{ $isPemasukan ? 'dk-icon-tile-income' : 'dk-icon-tile-expense' }}">
+                                    <i class="bi {{ $isPemasukan ? 'bi-arrow-down-left' : 'bi-arrow-up-right' }} fs-5" aria-hidden="true"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                        <a href="{{ route('transaksi.show', $trx) }}" class="fw-semibold text-decoration-none text-truncate" style="color: var(--dk-ink);">
+                                            {{ $trx->judul }}
+                                        </a>
+                                        <span class="{{ $isPemasukan ? 'dk-badge-income' : 'dk-badge-expense' }}">
                                             {{ ucfirst($trx->tipe) }}
                                         </span>
                                     </div>
-
-                                    <div class="d-flex flex-wrap align-items-center gap-1 text-muted small mb-2">
-                                        <span><i
-                                                class="bi bi-calendar3 me-1"></i>{{ $trx->tanggal->format('d M Y') }}</span>
-                                        <span>&middot;</span>
-                                        <span><i
-                                                class="bi {{ $trx->category->ikon ?? 'bi-tag' }} text-{{ $trx->category->warna ?? 'success' }} me-1"></i>{{ $trx->category->nama_kategori }}</span>
-                                    </div>
-
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <p class="fw-bold mb-0 {{ $isPemasukan ? 'text-success' : 'text-danger' }}">
-                                            {{ $isPemasukan ? '+' : '-' }}Rp
-                                            {{ number_format($trx->jumlah, 0, ',', '.') }}
-                                        </p>
-                                        <div class="d-flex gap-1">
-                                            <a href="{{ route('transaksi.edit', $trx) }}"
-                                                class="btn btn-outline-success btn-sm" title="Edit">
-                                                <i class="bi bi-pencil-square"></i>
-                                            </a>
-                                            <form action="{{ route('transaksi.destroy', $trx) }}" method="POST"
-                                                onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
-                                                @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
-                                                    <i class="bi bi-trash3"></i>
-                                                </button>
-                                            </form>
-                                        </div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2 text-muted small">
+                                        <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ $trx->tanggal->format('d M Y') }}</span>
+                                        <span aria-hidden="true">&middot;</span>
+                                        <span><i class="bi {{ $trx->category->ikon ?? 'bi-tag' }} me-1" aria-hidden="true"></i>{{ $trx->category->nama_kategori }}</span>
                                     </div>
                                 </div>
                             </div>
+
+                            <div class="d-flex align-items-center justify-content-between justify-content-sm-end gap-3 flex-shrink-0">
+                                <span class="dk-num fw-bold fs-6 {{ $isPemasukan ? 'text-success' : 'text-danger' }}">
+                                    {{ $isPemasukan ? '+' : '-' }}Rp {{ number_format($trx->jumlah, 0, ',', '.') }}
+                                </span>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ route('transaksi.edit', $trx) }}"
+                                        class="btn btn-outline-success dk-icon-btn"
+                                        title="Edit transaksi"
+                                        aria-label="Edit transaksi {{ $trx->judul }}">
+                                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                    </a>
+                                    <form action="{{ route('transaksi.destroy', $trx) }}" method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn btn-outline-danger dk-icon-btn"
+                                            title="Hapus transaksi"
+                                            aria-label="Hapus transaksi {{ $trx->judul }}">
+                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    </article>
                 @endforeach
             </div>
 
@@ -117,8 +90,4 @@
             @endif
         @endif
     </div>
-@endsection
-
-@section('scripts')
-    
 @endsection

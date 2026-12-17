@@ -1,88 +1,76 @@
 @extends('layouts.app')
 
 @section('title', 'Tambah Transaksi - DompetKu')
-@section('body-class', 'd-flex flex-column min-vh-100 bg-light')
+@section('body-class', 'min-vh-100')
+
+@section('sidebar')
+    @include('includes.navbar')
+@endsection
 
 @section('content')
-    @include('includes.navbar')
+    <div class="container-fluid py-4 px-3 px-lg-5" style="max-width: 760px;">
+        <x-page-header
+            eyebrow="Arus Kas"
+            title="Tambah Transaksi"
+            subtitle="Catat secara manual atau unggah foto struk untuk mengisi otomatis." />
 
-    <div class="container py-4" style="max-width: 600px;">
-        <h4 class="fw-bold mb-1">Tambah Transaksi</h4>
-        <hr class="text-success mb-4" style="border-width: 3px; width: 60px;">
+        <x-flash-alerts />
 
-        @if (session('error'))
-            <div class="alert alert-danger py-2">
-                <small><i class="bi bi-exclamation-circle me-1"></i> {{ session('error') }}</small>
-            </div>
-        @endif
+        <div class="dk-card p-4">
+            <div id="scan-struk" class="dk-surface-muted p-3 p-sm-4 mb-4 {{ request()->boolean('scan') ? 'border-success' : '' }}"
+                @if(request()->boolean('scan')) style="border-color: var(--dk-brand-text) !important;" @endif>
+                <h2 class="h6 fw-bold mb-1">Scan Struk (AI) <span class="text-muted fw-normal">(opsional)</span></h2>
+                <p class="small text-muted mb-3">Unggah foto struk untuk mengisi tipe, nominal, dan keterangan secara otomatis.</p>
 
-        @if ($errors->any())
-            <div class="alert alert-danger py-2">
-                <ul class="mb-0 ps-3 small">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4">
-                <div class="mb-4">
-                    <p class="fw-semibold mb-1">Scan Struk (AI) <span class="text-muted fw-normal">(opsional)</span></p>
-                    <small class="text-muted">Upload struk untuk isi otomatis tipe, jumlah, dan keterangan.</small>
-
-                    <div class="mt-3">
-                        <label for="struk_image" class="form-label fw-semibold mb-1">Gambar struk</label>
-                        <input class="form-control" type="file" id="struk_image" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif">
-                        <div class="form-text">Format: JPG/JPEG/PNG/WEBP/AVIF/HEIC (maks 5MB)</div>
-                        <div class="small mt-2 d-none" id="scanStrukStatus" aria-live="polite">
-                            <span id="scanStrukSpinner" class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
-                            <span id="scanStrukStatusText"></span>
-                        </div>
-                    </div>
-
-                    <div class="mt-3 d-none" id="scanStrukPreviewWrap" aria-live="polite">
-                        <p class="fw-semibold mb-2">Preview struk</p>
-                        <div class="border rounded-3 p-2 bg-white">
-                            <img id="scanStrukPreviewImg" alt="Preview struk" class="img-fluid w-100" style="max-height: 420px; object-fit: contain;">
-                        </div>
+                <div>
+                    <label for="struk_image" class="form-label fw-semibold small mb-1">Gambar struk</label>
+                    <input class="form-control" type="file" id="struk_image" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif">
+                    <div class="form-text">Format: JPG/JPEG/PNG/WEBP/AVIF/HEIC (maks 5MB)</div>
+                    <div class="small mt-2 d-none" id="scanStrukStatus" aria-live="polite">
+                        <span id="scanStrukSpinner" class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
+                        <span id="scanStrukStatusText"></span>
                     </div>
                 </div>
 
-                <form action="{{ route('transaksi.store') }}" method="POST">
-                    @csrf
-
-                    <div class="mb-3">
-                        <label for="judul" class="form-label fw-semibold">Judul</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white"><i class="bi bi-pencil"></i></span>
-                            <input type="text" id="judul" name="judul" value="{{ old('judul') }}" required maxlength="255"
-                                class="form-control" placeholder="Contoh: Gaji Bulanan">
-                        </div>
+                <div class="mt-3 d-none" id="scanStrukPreviewWrap" aria-live="polite">
+                    <p class="fw-semibold small mb-2">Preview struk</p>
+                    <div class="border rounded-3 p-2" style="background-color: var(--dk-surface); border-color: var(--dk-border) !important;">
+                        <img id="scanStrukPreviewImg" alt="Preview struk belanja" class="img-fluid w-100" style="max-height: 420px; object-fit: contain;">
                     </div>
+                </div>
+            </div>
 
-                    <div class="mb-3">
-                        <label for="tipe" class="form-label fw-semibold">Tipe Transaksi</label>
+            <form action="{{ route('transaksi.store') }}" method="POST" data-loading-form>
+                @csrf
+
+                <div class="mb-3">
+                    <label for="judul" class="form-label fw-semibold small">Judul</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-pencil" aria-hidden="true"></i></span>
+                        <input type="text" id="judul" name="judul" value="{{ old('judul') }}" required maxlength="255"
+                            class="form-control" placeholder="Contoh: Gaji Bulanan">
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="tipe" class="form-label fw-semibold small">Tipe Transaksi</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-white"><i class="bi bi-arrow-left-right"></i></span>
+                            <span class="input-group-text"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
                             <select id="tipe" name="tipe" required class="form-select">
                                 <option value="" disabled {{ old('tipe') ? '' : 'selected' }}>Pilih tipe</option>
-                                <option value="pemasukan" {{ old('tipe') === 'pemasukan' ? 'selected' : '' }}>Pemasukan
-                                </option>
-                                <option value="pengeluaran" {{ old('tipe') === 'pengeluaran' ? 'selected' : '' }}>
-                                    Pengeluaran</option>
+                                <option value="pemasukan" {{ old('tipe') === 'pemasukan' ? 'selected' : '' }}>Pemasukan</option>
+                                <option value="pengeluaran" {{ old('tipe') === 'pengeluaran' ? 'selected' : '' }}>Pengeluaran</option>
                             </select>
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="category_id" class="form-label fw-semibold">Kategori</label>
+                    <div class="col-md-6">
+                        <label for="category_id" class="form-label fw-semibold small">Kategori</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-white"><i class="bi bi-tag"></i></span>
+                            <span class="input-group-text"><i class="bi bi-tag" aria-hidden="true"></i></span>
                             <select id="category_id" name="category_id" required class="form-select">
-                                <option value="" disabled {{ old('category_id') ? '' : 'selected' }}>Pilih kategori
-                                </option>
+                                <option value="" disabled {{ old('category_id') ? '' : 'selected' }}>Pilih kategori</option>
                                 @foreach ($categories as $cat)
                                     <option value="{{ $cat->id }}" data-warna="{{ $cat->warna }}"
                                         data-saldo="{{ $cat->saldo }}"
@@ -93,48 +81,59 @@
                             </select>
                         </div>
                     </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label for="jumlah" class="form-label fw-semibold">Jumlah (Rp)</label>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="jumlah" class="form-label fw-semibold small">Jumlah (Rp)</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-white"><i class="bi bi-cash"></i></span>
+                            <span class="input-group-text">Rp</span>
                             <input type="number" id="jumlah" name="jumlah" value="{{ old('jumlah') }}" required
-                                min="1" max="999999999999" class="form-control" placeholder="0">
+                                min="1" max="999999999999" class="form-control dk-num" placeholder="0">
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="tanggal" class="form-label fw-semibold">Tanggal</label>
+                    <div class="col-md-6">
+                        <label for="tanggal" class="form-label fw-semibold small">Tanggal</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-white"><i class="bi bi-calendar"></i></span>
+                            <span class="input-group-text"><i class="bi bi-calendar" aria-hidden="true"></i></span>
                             <input type="date" id="tanggal" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}"
                                 required max="{{ date('Y-m-d') }}" class="form-control">
                         </div>
                     </div>
+                </div>
 
-                    <div class="mb-4">
-                        <label for="keterangan" class="form-label fw-semibold">
-                            Keterangan <span class="text-muted fw-normal">(opsional)</span>
-                        </label>
-                        <textarea id="keterangan" name="keterangan" rows="3" maxlength="1000" class="form-control" placeholder="Catatan tambahan...">{{ old('keterangan') }}</textarea>
-                    </div>
+                <div class="mb-4">
+                    <label for="keterangan" class="form-label fw-semibold small">
+                        Keterangan <span class="text-muted fw-normal">(opsional)</span>
+                    </label>
+                    <textarea id="keterangan" name="keterangan" rows="3" maxlength="1000" class="form-control" placeholder="Catatan tambahan...">{{ old('keterangan') }}</textarea>
+                </div>
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success">
-                            <i class="bi bi-check-lg me-1"></i> Simpan
-                        </button>
-                        <a href="{{ route('transaksi.index') }}" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-left me-1"></i> Kembali
-                        </a>
-                    </div>
-                </form>
-            </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-success" data-loading-text="Menyimpan...">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                        <span>Simpan Transaksi</span>
+                    </button>
+                    <a href="{{ route('transaksi.index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                        <span>Kembali</span>
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
+@endsection
 
+@section('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const scanInput = document.getElementById('struk_image');
+            const scanBox = document.getElementById('scan-struk');
+            if (scanInput && (window.location.hash === '#scan-struk' || new URLSearchParams(window.location.search).get('scan') === '1')) {
+                if (scanBox) scanBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                scanInput.focus({ preventScroll: true });
+            }
             const scanStatus = document.getElementById('scanStrukStatus');
             const scanSpinner = document.getElementById('scanStrukSpinner');
             const scanStatusText = document.getElementById('scanStrukStatusText');
@@ -270,8 +269,6 @@
                     }
                 });
             }
-
-            // Anggaran pengeluaran dihapus: tidak ada auto-fill jumlah berdasarkan kategori.
         });
     </script>
 @endsection

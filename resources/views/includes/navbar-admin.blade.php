@@ -1,73 +1,80 @@
-<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold d-flex align-items-center text-success" href="{{ route('admin.dashboard') }}">
-            <img src="{{ asset('logo.png') }}" alt="DompetKu" height="32" class="me-2">
-            <span>DompetKu</span>
-            <span class="badge text-bg-success ms-2">Admin</span>
+<aside class="dk-sidebar" aria-label="Navigasi konsol admin">
+    <div class="d-flex align-items-center justify-content-between p-3 px-lg-4 border-bottom" style="border-color: var(--dk-border) !important;">
+        <a class="d-flex align-items-center text-decoration-none gap-2" href="{{ route('admin.dashboard') }}" style="color: var(--dk-ink);">
+            <span class="dk-logo-frame">
+                <img src="{{ asset('logo.png') }}" alt="DompetKu" width="26" height="26">
+            </span>
+            <span class="dk-display fs-5 fw-semibold">DompetKu</span>
+            <span class="dk-badge-accent">Admin</span>
         </a>
 
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarAdmin">
-            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active fw-semibold text-dark border-bottom border-2 border-success' : 'text-secondary' }}"
-                        href="{{ route('admin.dashboard') }}">
-                        <i class="bi bi-speedometer2 me-1"></i> Dashboard
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active fw-semibold text-dark border-bottom border-2 border-success' : 'text-secondary' }}"
-                        href="{{ route('admin.users.index') }}">
-                        <i class="bi bi-people me-1"></i> Users
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.ai-usage.*') ? 'active fw-semibold text-dark border-bottom border-2 border-success' : 'text-secondary' }}"
-                        href="{{ route('admin.ai-usage.index') }}">
-                        <i class="bi bi-cpu me-1"></i> AI Usage
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.default-kategori.*') ? 'active fw-semibold text-dark border-bottom border-2 border-success' : 'text-secondary' }}"
-                        href="{{ route('admin.default-kategori.index') }}">
-                        <i class="bi bi-tags me-1"></i> Kategori Default
-                    </a>
-                </li>
-            </ul>
-
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle d-flex align-items-center text-dark" href="#" role="button"
-                        data-bs-toggle="dropdown">
-                        <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center me-2"
-                            style="width: 32px; height: 32px;">
-                            <i class="bi bi-person-fill text-success"></i>
-                        </div>
-                        <span class="d-none d-lg-inline">{{ Auth::user()->nama ?? 'Admin' }}</span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li>
-                            <a class="dropdown-item py-2" href="{{ route('dashboard') }}">
-                                <i class="bi bi-arrow-left-circle me-2 text-success"></i> Kembali ke Aplikasi
-                            </a>
-                        </li>
-                        <li>
-                            <hr class="dropdown-divider">
-                        </li>
-                        <li>
-                            <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                                @csrf
-                                <button type="submit" class="dropdown-item py-2 text-danger">
-                                    <i class="bi bi-box-arrow-right me-2"></i> Logout
-                                </button>
-                            </form>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
+        <div class="d-flex align-items-center gap-2 d-lg-none">
+            <button type="button" class="btn btn-outline-secondary dk-icon-btn" data-theme-toggle
+                aria-label="Ganti ke mode gelap" aria-pressed="false" title="Ganti tema">
+                <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
+            </button>
+            <button class="btn btn-outline-secondary dk-icon-btn" type="button" data-bs-toggle="collapse"
+                data-bs-target="#sidebarNavAdmin" aria-controls="sidebarNavAdmin" aria-expanded="false"
+                aria-label="Buka menu navigasi admin">
+                <i class="bi bi-list fs-4" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
-</nav>
+
+    <div class="collapse d-lg-flex flex-column flex-grow-1 p-3 justify-content-between" id="sidebarNavAdmin">
+        <div>
+            <nav aria-label="Menu admin" class="d-flex flex-column gap-1">
+                <a class="dk-sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
+                    href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                    <span>Ringkasan Sistem</span>
+                </a>
+                <a class="dk-sidebar-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}"
+                    href="{{ route('admin.users.index') }}" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                    <span>Manajemen User</span>
+                </a>
+                <a class="dk-sidebar-link {{ request()->routeIs('admin.ai-usage.*') ? 'active' : '' }}"
+                    href="{{ route('admin.ai-usage.index') }}" @if(request()->routeIs('admin.ai-usage.*')) aria-current="page" @endif>
+                    <i class="bi bi-cpu" aria-hidden="true"></i>
+                    <span>AI Usage</span>
+                </a>
+                <a class="dk-sidebar-link {{ request()->routeIs('admin.default-kategori.*') ? 'active' : '' }}"
+                    href="{{ route('admin.default-kategori.index') }}" @if(request()->routeIs('admin.default-kategori.*')) aria-current="page" @endif>
+                    <i class="bi bi-tags" aria-hidden="true"></i>
+                    <span>Kategori Default</span>
+                </a>
+            </nav>
+
+            <hr class="my-3" style="border-color: var(--dk-border);">
+
+            <a class="dk-sidebar-link" href="{{ route('dashboard') }}">
+                <i class="bi bi-arrow-left-circle" aria-hidden="true"></i>
+                <span>Kembali ke Aplikasi</span>
+            </a>
+        </div>
+
+        <div class="pt-3 mt-3 border-top d-flex flex-column gap-2" style="border-color: var(--dk-border) !important;">
+            <div class="d-none d-lg-flex align-items-center justify-content-between px-2 py-1">
+                <span class="small text-muted fw-semibold">Tema Tampilan</span>
+                <button type="button" class="btn btn-outline-secondary btn-sm px-2" data-theme-toggle
+                    aria-label="Ganti ke mode gelap" aria-pressed="false">
+                    <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
+                    <span data-theme-label>Gelap</span>
+                </button>
+            </div>
+
+            <div class="px-2 py-1 small text-muted text-truncate">
+                Masuk sebagai <strong style="color: var(--dk-ink);">{{ Auth::user()->nama ?? 'Admin' }}</strong>
+            </div>
+
+            <form action="{{ route('logout') }}" method="POST" data-loading-form>
+                @csrf
+                <button type="submit" class="btn btn-outline-danger w-100 justify-content-start px-3" data-loading-text="Keluar...">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                    <span>Keluar</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</aside>

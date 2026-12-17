@@ -1,126 +1,118 @@
 @extends('layouts.app')
 
 @section('title', 'Target Tabungan - DompetKu')
-@section('body-class', 'd-flex flex-column min-vh-100 bg-light')
+@section('body-class', 'min-vh-100')
+
+@section('sidebar')
+    @include('includes.navbar')
+@endsection
 
 @section('content')
-    @include('includes.navbar')
+    <div class="container-fluid py-4 px-3 px-lg-5" style="max-width: 1100px;">
+        <x-page-header
+            eyebrow="Perencanaan"
+            title="Target Tabungan"
+            subtitle="Tetapkan sasaran dana dan catat setoran bertahap.">
+            <x-slot:actions>
+                <a href="{{ route('target.create') }}" class="btn btn-success">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Buat Target</span>
+                </a>
+            </x-slot:actions>
+        </x-page-header>
 
-    <div class="container py-4" style="max-width: 900px;">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-            <h4 class="fw-bold mb-0">Target Tabungan</h4>
-            <a href="{{ route('target.create') }}" class="btn btn-success btn-sm">
-                <i class="bi bi-plus-lg me-1"></i> Buat Target
-            </a>
-        </div>
-        <hr class="text-success mb-4" style="border-width: 3px; width: 60px;">
-
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show py-2" role="alert">
-                <small><i class="bi bi-check-circle me-1"></i> {{ session('success') }}</small>
-                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="alert alert-danger alert-dismissible fade show py-2" role="alert">
-                <small><i class="bi bi-exclamation-circle me-1"></i> {{ session('error') }}</small>
-                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
+        <x-flash-alerts />
 
         @if ($targets->isEmpty())
-            <div class="card border-0 shadow-sm">
-                <div class="card-body text-center py-5 text-muted">
-                    <i class="bi bi-bullseye fs-1 d-block mb-2"></i>
-                    <p class="mb-0">Belum ada target tabungan. Yuk buat target pertamamu!</p>
-                </div>
+            <div class="dk-card p-5 text-center text-muted">
+                <i class="bi bi-bullseye fs-1 d-block mb-2" aria-hidden="true"></i>
+                <p class="mb-3">Belum ada target tabungan.</p>
+                <a href="{{ route('target.create') }}" class="btn btn-success">Buat Target Pertama</a>
             </div>
         @else
-            <div class="row g-4">
+            <div class="row g-3 g-lg-4">
                 @foreach ($targets as $target)
                     @php $persen = $target->progress; @endphp
                     <div class="col-12 col-md-6">
-                        <div class="card border-0 shadow-sm h-100 overflow-hidden">
-                            <div class="bg-success bg-opacity-10 d-flex align-items-center justify-content-center"
-                                style="height: 180px;">
-                                <i class="bi {{ $target->ikon ?? 'bi-bullseye' }} text-success" style="font-size: 3rem;"></i>
-                            </div>
-
-                            <div class="card-body p-3">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h6 class="fw-bold mb-0 text-truncate me-2">{{ $target->nama_target }}</h6>
-                                    <span
-                                        class="badge bg-success bg-opacity-10 text-success flex-shrink-0">{{ $persen }}%</span>
+                        <article class="dk-card p-4 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+                                    <div class="d-flex align-items-center gap-3 min-w-0">
+                                        <span class="dk-icon-tile {{ $persen >= 100 ? 'dk-icon-tile-income' : '' }}"
+                                            @if($persen < 100) style="background-color: var(--dk-accent-soft); color: var(--dk-accent);" @endif>
+                                            <i class="bi {{ $target->ikon ?? 'bi-bullseye' }} fs-5" aria-hidden="true"></i>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <h2 class="h6 fw-bold mb-0 text-truncate">{{ $target->nama_target }}</h2>
+                                            @if ($target->tanggal_target)
+                                                <small class="text-muted">
+                                                    <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Deadline {{ $target->tanggal_target->format('d M Y') }}
+                                                </small>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <span class="dk-num {{ $persen >= 100 ? 'dk-badge-income' : 'dk-badge-accent' }} flex-shrink-0">
+                                        {{ $persen }}%
+                                    </span>
                                 </div>
 
                                 <div class="progress mb-3" style="height: 8px;">
                                     <div class="progress-bar bg-success js-progress-bar" role="progressbar"
+                                        aria-label="Progres {{ $target->nama_target }}"
+                                        aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $persen }}"
                                         data-progress="{{ $persen }}" style="width: 0%"></div>
                                 </div>
 
-                                <div class="d-flex justify-content-between small text-muted mb-1">
-                                    <span>Terkumpul</span>
-                                    <span class="fw-semibold text-dark">Rp
-                                        {{ number_format($target->terkumpul, 0, ',', '.') }}</span>
+                                <div class="d-flex justify-content-between small mb-1 dk-num">
+                                    <span class="text-muted">Terkumpul</span>
+                                    <span class="fw-semibold">Rp {{ number_format($target->terkumpul, 0, ',', '.') }}</span>
                                 </div>
-                                <div class="d-flex justify-content-between small text-muted mb-3">
-                                    <span>Target</span>
-                                    <span class="fw-semibold text-dark">Rp
-                                        {{ number_format($target->target_nominal, 0, ',', '.') }}</span>
+                                <div class="d-flex justify-content-between small mb-3 dk-num">
+                                    <span class="text-muted">Target</span>
+                                    <span class="fw-semibold">Rp {{ number_format($target->target_nominal, 0, ',', '.') }}</span>
                                 </div>
+                            </div>
 
-                                @if ($target->tanggal_target)
-                                    <div class="small text-muted mb-3">
-                                        <i class="bi bi-calendar3 me-1"></i> Deadline:
-                                        {{ $target->tanggal_target->format('d M Y') }}
-                                    </div>
-                                @endif
-
-                                <form action="{{ route('target.nabung', $target) }}" method="POST" class="mb-3">
+                            <div>
+                                <form action="{{ route('target.nabung', $target) }}" method="POST" class="mb-3" data-loading-form>
                                     @csrf
-                                    <div class="input-group input-group-sm">
-                                        <span class="input-group-text {{ $persen >= 100 ? 'bg-light text-muted' : 'bg-white' }} border-end-0 px-2">Rp</span>
-                                        <input type="number" name="jumlah" min="1" {{ $persen >= 100 ? 'disabled' : 'required' }}
-                                            class="form-control border-start-0 {{ $persen >= 100 ? 'bg-light' : '' }}" placeholder="{{ $persen >= 100 ? 'Target Tercapai !' : 'Jumlah nabung' }}">
-                                        <button type="submit" class="btn btn-success px-3" {{ $persen >= 100 ? 'disabled' : '' }}>
-                                            <i class="bi {{ $persen >= 100 ? 'bi-check-lg' : 'bi-plus-lg' }} me-1"></i> {{ $persen >= 100 ? 'Selesai' : 'Nabung' }}
+                                    <label for="target-nabung-{{ $target->id }}" class="visually-hidden">
+                                        Nominal nabung untuk {{ $target->nama_target }}
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">Rp</span>
+                                        <input type="number" id="target-nabung-{{ $target->id }}" name="jumlah" min="1"
+                                            {{ $persen >= 100 ? 'disabled' : 'required' }}
+                                            class="form-control dk-num"
+                                            placeholder="{{ $persen >= 100 ? 'Target tercapai' : 'Jumlah nabung' }}">
+                                        <button type="submit" class="btn btn-success px-3"
+                                            {{ $persen >= 100 ? 'disabled' : '' }}
+                                            data-loading-text="Menyimpan...">
+                                            <i class="bi {{ $persen >= 100 ? 'bi-check-lg' : 'bi-plus-lg' }}" aria-hidden="true"></i>
+                                            <span>{{ $persen >= 100 ? 'Selesai' : 'Nabung' }}</span>
                                         </button>
                                     </div>
                                 </form>
 
                                 <div class="d-flex gap-2">
-                                    <a href="{{ route('target.edit', $target) }}"
-                                        class="btn btn-outline-success btn-sm flex-fill">
-                                        <i class="bi bi-pencil-square me-1"></i> Edit
+                                    <a href="{{ route('target.edit', $target) }}" class="btn btn-outline-success flex-fill">
+                                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                        <span>Edit</span>
                                     </a>
                                     <form action="{{ route('target.destroy', $target) }}" method="POST" class="flex-fill"
                                         onsubmit="return confirm('Yakin ingin menghapus target ini?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-outline-danger btn-sm w-100">
-                                            <i class="bi bi-trash3 me-1"></i> Hapus
+                                        <button type="submit" class="btn btn-outline-danger w-100">
+                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            <span>Hapus</span>
                                         </button>
                                     </form>
                                 </div>
                             </div>
-                        </div>
+                        </article>
                     </div>
                 @endforeach
             </div>
         @endif
     </div>
-@endsection
-
-@section('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.js-progress-bar[data-progress]').forEach(function(el) {
-            var raw = parseInt(el.getAttribute('data-progress'), 10);
-            if (isNaN(raw)) return;
-            if (raw < 0) raw = 0;
-            if (raw > 100) raw = 100;
-            el.style.width = raw + '%';
-        });
-    });
-</script>
 @endsection
